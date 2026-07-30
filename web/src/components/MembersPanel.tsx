@@ -25,6 +25,7 @@ import { useEffect, useState } from "preact/hooks";
 import { nickTintStyle } from "../chat/nickcolor";
 import type { ChannelMember, Friend } from "../state/types";
 import type { VerificationState } from "../crypto/safety-number";
+import { describeSuites } from "../crypto/spacekey";
 
 export type MemberVerifyState = VerificationState | "no_identity";
 
@@ -133,6 +134,7 @@ export function MembersPanel({
 
   const selectedMember = selected ? members.find((m) => m.userID === selected) : undefined;
   const selectedInfo = selected ? verification[selected] : undefined;
+  const suites = describeSuites();
 
   return (
     <div class="chalk-modal-backdrop" role="presentation" onClick={onClose}>
@@ -198,6 +200,12 @@ export function MembersPanel({
         ) : (
           <>
             <div class="chalk-members-body">
+              <div class="chalk-members-crypto-details" data-testid="members-crypto-details">
+                <strong>encrypted channel</strong>
+                <span>cipher: {suites.cipher}</span>
+                <span>key exchange: {suites.keyExchange}</span>
+                <span>channel key: {suites.keyBits}-bit · v{currentKeyVersion}</span>
+              </div>
               {loading ? (
                 <div class="chalk-members-empty">checking key status...</div>
               ) : sorted.length === 0 ? (

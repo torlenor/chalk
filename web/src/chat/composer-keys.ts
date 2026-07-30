@@ -74,7 +74,16 @@ export interface HelpRow {
 // composerHelp is the whole cheat sheet -- shortcuts plus the composer
 // behaviours people never discover on their own (shift+enter, cursor-up to
 // edit). One list so the popover and any future docs cannot drift apart.
-export function composerHelp(mac: boolean): HelpRow[] {
+export function composerHelp(mac: boolean, touch = false): HelpRow[] {
+  if (touch) {
+    return [
+      { keys: "tap ⋮", what: "open actions for a message" },
+      { keys: "hold message", what: "open message actions quickly" },
+      { keys: "swipe/back", what: "close the drawer or thread" },
+      { keys: "paperclip", what: "choose an attachment" },
+      { keys: "emoji", what: "open the emoji picker" },
+    ];
+  }
   return [
     { keys: "enter", what: "send" },
     { keys: "shift+enter", what: "new line" },

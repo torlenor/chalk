@@ -246,21 +246,19 @@ export function SecurityPanel({ username }: Props) {
   // ---- render -------------------------------------------------------------
 
   return (
-    <section class="chalk-profile-security" data-testid="profile-security">
+    <section class="chalk-profile-security" id="profile-security" data-testid="profile-security">
       <h3>account security</h3>
       {msg && <p class="chalk-profile-hint" data-testid="security-msg">{msg}</p>}
       {err && <p class="chalk-auth-error" data-testid="security-err">{err}</p>}
 
       {view === "idle" && (
-        <div class="chalk-profile-field">
+        <div class="chalk-profile-field chalk-profile-security-actions">
           <button class="chalk-auth-link" type="button" onClick={() => open("password")}>
             change password
           </button>
-          {" · "}
           <button class="chalk-auth-link" type="button" onClick={() => { open("totp"); void onStartTOTPReset(); }}>
             reset two-factor
           </button>
-          {" · "}
           <button class="chalk-auth-link" type="button" onClick={() => open("relink")}>
             re-link encryption phrase
           </button>

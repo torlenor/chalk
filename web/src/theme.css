@@ -7649,3 +7649,338 @@ body.chalk-resizing .chalk-sidebar-resizer {
 .chalk-threadinbox-more:focus-visible {
   background: var(--chalk-bg-elev);
 }
+
+/* ============================================================
+   Mobile usability pass (docs/mobile-ux-audit)
+   ============================================================ */
+
+.chalk-main-empty-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--chalk-s3);
+  max-width: 28rem;
+  padding: var(--chalk-s5);
+  text-align: center;
+  font-style: normal;
+}
+.chalk-main-empty-content p {
+  margin: 0;
+}
+.chalk-main-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--chalk-s2);
+}
+.chalk-main-empty-help {
+  color: var(--chalk-fg-muted);
+  font-size: var(--chalk-size-small);
+}
+.chalk-create-no-friends {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--chalk-s2);
+}
+
+.chalk-profile-mobile-nav {
+  display: none;
+}
+
+@media (hover: none) {
+  /* A touch-sized hit area does not require a larger icon or a denser layout
+     everywhere. The controls below grow around their existing labels/glyphs. */
+  .chalk-app button,
+  .chalk-modal-backdrop button,
+  .chalk-msgmenu button,
+  .chalk-emoji-picker button {
+    min-height: 44px;
+  }
+
+  .chalk-nav-toggle,
+  .chalk-drawer-close,
+  .chalk-modal-close,
+  .chalk-modal-refresh,
+  .chalk-friends-refresh,
+  .chalk-members-refresh,
+  .chalk-presence-trigger {
+    min-width: 44px;
+  }
+
+  .chalk-presence-trigger {
+    min-height: 44px;
+  }
+
+  /* Channel details remain icon-sized visually, but their hit boxes are
+     separate and easy to tap. */
+  .chalk-channel-header {
+    min-height: 44px;
+    align-items: center;
+    gap: var(--chalk-s1);
+  }
+  .chalk-mode-badge,
+  .chalk-enc-indicator {
+    width: 44px;
+    height: 44px;
+    margin-left: 0;
+    justify-content: center;
+  }
+
+  /* Encryption details are a members-sheet concern on touch, not a hover
+     tooltip. This also prevents long cipher names from leaving the viewport. */
+  .chalk-enc-popover {
+    display: none !important;
+  }
+
+  /* Keep an overflow affordance visible on every actionable message. Long
+     press remains a shortcut, while the marker becomes the discoverable path. */
+  :root {
+    --chalk-msg-gutter: 36px;
+  }
+  .chalk-message {
+    padding-left: calc(var(--chalk-s2) + var(--chalk-msg-gutter));
+  }
+  .chalk-message-marker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    left: 0;
+    top: 50%;
+    width: 32px;
+    height: 44px;
+    padding: 0;
+    transform: translateY(-50%);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .chalk-message-thread-meta,
+  .chalk-message-reactions,
+  .chalk-messages--no-time .chalk-message-thread-meta,
+  .chalk-messages--no-time .chalk-message-reactions {
+    padding-left: calc(var(--chalk-s2) + var(--chalk-msg-gutter));
+  }
+  .chalk-msgmenu {
+    max-width: calc(100vw - 16px);
+  }
+  .chalk-msgmenu-quick-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .chalk-msgmenu-item {
+    min-height: 44px;
+    padding: var(--chalk-s2) var(--chalk-s3);
+  }
+  .chalk-msgmenu-item--delete {
+    color: var(--chalk-error);
+    border-top: 1px solid var(--chalk-border);
+    margin-top: var(--chalk-s1);
+  }
+
+  /* Profile keeps its header and section index pinned while the long settings
+     body scrolls. The index is the mobile equivalent of separate subpages. */
+  .chalk-profile-mobile-nav {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--chalk-s1);
+    min-height: 0;
+    padding: var(--chalk-s2);
+    border-bottom: 1px solid var(--chalk-border);
+    overflow: visible;
+  }
+  .chalk-profile-mobile-nav button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 var(--chalk-s2);
+    background: transparent;
+    border: 1px solid var(--chalk-border);
+    color: var(--chalk-fg-dim);
+    font: inherit;
+    font-size: var(--chalk-size-small);
+  }
+  .chalk-profile-mobile-nav button:focus-visible,
+  .chalk-profile-mobile-nav button:hover {
+    border-color: var(--chalk-accent);
+    color: var(--chalk-fg-bright);
+  }
+  .chalk-modal[data-testid="profile-panel"] .chalk-modal-body {
+    scroll-padding-top: var(--chalk-s3);
+  }
+  .chalk-modal[data-testid="profile-panel"] .chalk-modal-body > section {
+    scroll-margin-top: var(--chalk-s3);
+  }
+  .chalk-profile-desktop-only {
+    display: none;
+  }
+  .chalk-profile-security-actions {
+    gap: var(--chalk-s1);
+  }
+  .chalk-profile-security-actions .chalk-auth-link {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 var(--chalk-s3);
+    border: 1px solid var(--chalk-border);
+    text-decoration: none;
+  }
+
+  /* Friends and invites are task surfaces on a phone: give them the full
+     available height and let their body own the scroll. */
+  .chalk-friends-panel,
+  .chalk-modal[data-testid="invites-panel"] {
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    height: 100%;
+    border-radius: 0;
+  }
+  .chalk-friends-panel .chalk-friends-body,
+  .chalk-modal[data-testid="invites-panel"] .chalk-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .chalk-friends-tab,
+  .chalk-friends-action,
+  .chalk-friends-add-input,
+  .chalk-friends-add-submit,
+  .chalk-modal[data-testid="invites-panel"] .chalk-button,
+  .chalk-modal[data-testid="invites-panel"] .chalk-field-input {
+    min-height: 44px;
+  }
+  .chalk-friends-add-row {
+    flex-direction: column;
+  }
+  .chalk-friends-add-submit {
+    width: 100%;
+  }
+
+  /* Members and governance become readable stacked rows instead of a single
+     compressed line of badges and glyphs. */
+  .chalk-members-row {
+    align-items: flex-start;
+    gap: var(--chalk-s2);
+    min-height: 56px;
+    padding: var(--chalk-s2) var(--chalk-s3);
+  }
+  .chalk-members-handle {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+  }
+  .chalk-members-badges {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--chalk-s1);
+  }
+  .chalk-members-remove,
+  .chalk-verify-badge {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 var(--chalk-s2);
+  }
+  .chalk-members-crypto-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--chalk-s1);
+    margin: 0 var(--chalk-s3) var(--chalk-s2);
+    padding: var(--chalk-s2);
+    border: 1px solid var(--chalk-border);
+    color: var(--chalk-fg-dim);
+    font-size: var(--chalk-size-small);
+  }
+  .chalk-members-crypto-details strong {
+    color: var(--chalk-fg-bright);
+    font-weight: 400;
+  }
+
+  .chalk-thread-panel-showparent,
+  .chalk-thread-panel-close {
+    min-height: 44px;
+    padding: 0 var(--chalk-s3);
+  }
+
+  .chalk-emoji-picker {
+    left: var(--chalk-s2);
+    right: var(--chalk-s2);
+    bottom: max(96px, calc(env(safe-area-inset-bottom) + 76px));
+    width: auto;
+    max-height: min(70dvh, 560px);
+  }
+  .chalk-emoji-picker-input,
+  .chalk-emoji-picker-close {
+    min-height: 44px;
+  }
+  .chalk-emoji-picker-tab {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 var(--chalk-s2);
+  }
+  .chalk-emoji-picker-grid {
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: var(--chalk-s1);
+  }
+  .chalk-emoji-picker-item {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .chalk-composer-chip-remove {
+    min-width: 44px;
+    min-height: 44px;
+    margin: calc(-1 * var(--chalk-s1)) calc(-1 * var(--chalk-s2))
+      calc(-1 * var(--chalk-s1)) 0;
+    padding: 0 var(--chalk-s2);
+  }
+
+  /* Mobile composer: reclaim the desktop footer's unused sidebar gutter and
+     keep every frequently used action on the same bottom row as the field. */
+  .chalk-footer {
+    align-items: stretch;
+    min-width: 0;
+  }
+  .chalk-footer-left {
+    display: none;
+  }
+  .chalk-footer-main {
+    width: auto;
+  }
+  .chalk-composer-row {
+    align-items: end;
+    min-width: 0;
+  }
+  .chalk-composer-rail {
+    min-width: 0;
+    align-self: end;
+  }
+  .chalk-composer-tools {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--chalk-s1);
+    height: 44px;
+  }
+  .chalk-composer-rail {
+    height: 44px;
+  }
+  .chalk-composer-tool,
+  .chalk-composer-help-toggle {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  .chalk-composer-help {
+    flex: 0 0 44px;
+  }
+  .chalk-composer-input {
+    min-height: 56px;
+  }
+  .chalk-composer-send {
+    min-width: 56px;
+    height: 44px;
+  }
+}

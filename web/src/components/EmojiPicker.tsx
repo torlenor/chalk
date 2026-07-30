@@ -23,10 +23,12 @@ export function EmojiPicker({ open, onClose, onPick }: Props) {
   const [category, setCategory] = useState(EMOJI_CATEGORIES[0]?.id ?? "smileys");
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  // Focus the search box on open and reset state on close, so reopening
-  // doesn't strand the previous query.
+  // Focus the search box on desktop. On a coarse-pointer device this would
+  // immediately open the virtual keyboard and hide much of the picker before
+  // the user has selected anything.
   useEffect(() => {
     if (open) {
+      if (window.matchMedia?.("(pointer: coarse)").matches) return undefined;
       // Defer: the element isn't mounted yet on the tick `open` flips.
       const id = window.setTimeout(() => inputRef.current?.focus(), 0);
       return () => window.clearTimeout(id);

@@ -147,6 +147,8 @@ function IconGif() {
 export function Composer({ disabled, disabledReason, onSend, placeholder, enableAttachments, giphyEnabled, giphyReady, onRequestEnableGiphy, toolStyle, emoticons, editing, onEditSubmit, onEditCancel, onEditLast, focusKey, onTyping }: Props) {
   const icons = toolStyle === "icons";
   const emoticonsOn = emoticons !== false;
+  const touchDevice = typeof window !== "undefined" &&
+    (window.matchMedia?.("(hover: none)").matches || window.matchMedia?.("(pointer: coarse)").matches);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState<PendingAttachment[]>([]);
   const [dragActive, setDragActive] = useState(false);
@@ -742,8 +744,8 @@ export function Composer({ disabled, disabledReason, onSend, placeholder, enable
                       type="button"
                       class="chalk-composer-tool chalk-composer-help-toggle"
                       onClick={() => setHelpOpen((v) => !v)}
-                      title="keyboard shortcuts"
-                      aria-label="keyboard shortcuts"
+                      title={touchDevice ? "mobile help" : "keyboard shortcuts"}
+                      aria-label={touchDevice ? "mobile help" : "keyboard shortcuts"}
                       aria-expanded={helpOpen}
                       data-testid="composer-help-toggle"
                     >
@@ -753,12 +755,12 @@ export function Composer({ disabled, disabledReason, onSend, placeholder, enable
                       <div
                         class="chalk-composer-help-sheet"
                         role="dialog"
-                        aria-label="composer keyboard shortcuts"
+                        aria-label={touchDevice ? "mobile composer help" : "composer keyboard shortcuts"}
                         data-testid="composer-help-sheet"
                       >
-                        <div class="chalk-composer-help-title">shortcuts</div>
+                        <div class="chalk-composer-help-title">{touchDevice ? "mobile help" : "shortcuts"}</div>
                         <dl class="chalk-composer-help-list">
-                          {composerHelp(mac).map((row) => (
+                          {composerHelp(mac, touchDevice).map((row) => (
                             <div class="chalk-composer-help-row" key={row.keys}>
                               <dt>
                                 <kbd>{row.keys}</kbd>

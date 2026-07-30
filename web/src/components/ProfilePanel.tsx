@@ -31,7 +31,7 @@ import {
   SIDEBAR_WIDTH_MIN,
   clampSidebarWidth,
 } from "../chat/sidebar-width";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { EmailChangeState, MeResponse } from "../auth/types";
 import {
   regenerateRecovery,
@@ -174,6 +174,7 @@ export function ProfilePanel({
   // threaded down from App -- the hook reads and persists them itself.
   const [display, setDisplay] = useDisplayPrefs();
   const [sound, setSound, setSoundCategory] = useSoundPrefs();
+  const profileBodyRef = useRef<HTMLDivElement | null>(null);
 
   // 45-4: away detection. The pref is this device's wish; the permission is
   // the browser's answer, and the panel has to be able to show them
@@ -343,6 +344,16 @@ export function ProfilePanel({
     ? friendlyEmailChangeError(emailChange.errorCode, emailChange.errorMessage)
     : null;
 
+  const jumpToSection = (id: string) => {
+    const body = profileBodyRef.current;
+    const section = body?.querySelector<HTMLElement>(`#${id}`);
+    if (!body || !section) return;
+    const bodyRect = body.getBoundingClientRect();
+    const sectionRect = section.getBoundingClientRect();
+    const targetTop = body.scrollTop + sectionRect.top - bodyRect.top - 8;
+    body.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+  };
+
   return (
     <div
       class="chalk-modal-backdrop"
@@ -380,9 +391,22 @@ export function ProfilePanel({
           </div>
         </header>
 
-        <div class="chalk-modal-body">
+        <nav class="chalk-profile-mobile-nav" aria-label="profile sections">
+          {[
+            ["profile-identity", "identity"],
+            ["profile-appearance", "appearance"],
+            ["profile-chat", "chat"],
+            ["profile-notifications", "notifications"],
+            ["profile-security", "security"],
+            ["profile-about", "about"],
+          ].map(([id, label]) => (
+            <button type="button" key={id} onClick={() => jumpToSection(id)}>{label}</button>
+          ))}
+        </nav>
+
+        <div class="chalk-modal-body" ref={profileBodyRef}>
           {/* Identity section */}
-          <section class="chalk-profile-identity">
+          <section class="chalk-profile-identity" id="profile-identity">
             <h3>identity</h3>
             <dl class="chalk-profile-fields">
               <dt>username</dt>
@@ -402,7 +426,7 @@ export function ProfilePanel({
             </dl>
           </section>
 
-          <section class="chalk-profile-appearance">
+          <section class="chalk-profile-appearance" id="profile-appearance">
             <h3>appearance</h3>
             {onSetTheme && (
               <div class="chalk-profile-field">
@@ -505,7 +529,7 @@ export function ProfilePanel({
           </section>
 
           {onSetChatPref && chatPrefs && (
-            <section class="chalk-profile-chat">
+            <section class="chalk-profile-chat" id="profile-chat">
               <h3>chat</h3>
               <div class="chalk-profile-field">
                 <label class="chalk-profile-checkbox-label">
@@ -558,7 +582,7 @@ export function ProfilePanel({
                   until you hover it. Long channel names ellipsise to fit
                   whatever width is set. Desktop layout only -- on a phone
                   the roster is a drawer with its own sizing. */}
-              <div class="chalk-profile-field">
+              <div class="chalk-profile-field chalk-profile-desktop-only">
                 <label class="chalk-profile-label" for="sidebar-width">
                   sidebar width{" "}
                   <span class="chalk-profile-theme-desc">
@@ -786,7 +810,7 @@ export function ProfilePanel({
               localStorage through useSoundPrefs directly rather than taking
               props -- nothing here goes near the server. Every control is a
               chalk stroke you can hear before you commit to it. */}
-          <section class="chalk-profile-notifications" data-testid="notify-settings">
+          <section class="chalk-profile-notifications" id="profile-notifications" data-testid="notify-settings">
             <h3>notifications</h3>
 
             <div class="chalk-profile-field">
@@ -1242,7 +1266,7 @@ export function ProfilePanel({
           </section>
 
           {/* 39-1: which build you're on, and what changed in it. */}
-          <section class="chalk-profile-about">
+          <section class="chalk-profile-about" id="profile-about">
             <h3>about</h3>
             <dl class="chalk-profile-fields">
               <dt>version</dt>

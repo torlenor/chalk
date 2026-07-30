@@ -75,3 +75,15 @@ test("the help sheet covers every shortcut and has no blanks", () => {
     assert.ok(rows.some((r) => r.keys === label), `help is missing ${action}`);
   }
 });
+
+test("touch help explains the gestures and touch controls", () => {
+  const rows = composerHelp(false, true);
+  assert.deepEqual(rows.map((row) => row.keys), [
+    "tap ⋮",
+    "hold message",
+    "swipe/back",
+    "paperclip",
+    "emoji",
+  ]);
+  assert.ok(rows.every((row) => row.what.length > 0));
+});

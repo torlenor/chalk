@@ -3890,6 +3890,7 @@ export function App() {
   const ownNickHue = selectChatPrefs(state.prefs).userColorsEnabled
     ? selectChatPrefs(state.prefs).selfColorHue
     : null;
+  const noFriendsYet = state.friendsLoaded && state.friends.length === 0;
 
   return (
     <div
@@ -4174,9 +4175,60 @@ export function App() {
           </>
         ) : (
           <div class="chalk-main-empty" data-testid="no-channel">
-            {state.channelOrder.length === 0
-              ? "no channels yet. create one to get started."
-              : "select a channel from the sidebar."}
+            {state.channelOrder.length === 0 ? (
+              <div class="chalk-main-empty-content">
+                {!state.friendsLoaded ? (
+                  <p>checking your friends...</p>
+                ) : noFriendsYet ? (
+                  <>
+                    <p>no channels yet. add a friend to create your first shared channel.</p>
+                    <div class="chalk-main-empty-actions">
+                      <button
+                        type="button"
+                        class="chalk-button chalk-button--primary"
+                        data-testid="empty-add-friend"
+                        onClick={() => {
+                          dispatch({ kind: "open_panel", panel: "friends" });
+                          handleFriendsRefresh();
+                        }}
+                      >
+                        add a friend
+                      </button>
+                    </div>
+                    <p class="chalk-main-empty-help">
+                      channels become available after a friend accepts your request.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p>no channels yet. create one to get started.</p>
+                    <div class="chalk-main-empty-actions">
+                      <button
+                        type="button"
+                        class="chalk-button chalk-button--primary"
+                        data-testid="empty-create-channel"
+                        onClick={() => dispatch({ kind: "open_create_modal" })}
+                      >
+                        create a channel
+                      </button>
+                      <button
+                        type="button"
+                        class="chalk-button chalk-button--secondary"
+                        data-testid="empty-add-friend"
+                        onClick={() => {
+                          dispatch({ kind: "open_panel", panel: "friends" });
+                          handleFriendsRefresh();
+                        }}
+                      >
+                        add a friend
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : (
+              "select a channel from the sidebar."
+            )}
           </div>
         )}
       </main>
@@ -4334,6 +4386,11 @@ export function App() {
           loading={!state.friendsLoaded}
           voiceEnabled={state.voiceEnabled}
           onClose={() => dispatch({ kind: "close_create_modal" })}
+          onAddFriend={() => {
+            dispatch({ kind: "close_create_modal" });
+            dispatch({ kind: "open_panel", panel: "friends" });
+            handleFriendsRefresh();
+          }}
           onSubmit={onCreateChannel}
         />
       )}

@@ -21,6 +21,7 @@ interface Props {
   // the server would reject the join anyway (CHALK_VOICE_ENABLED).
   voiceEnabled: boolean;
   onClose: () => void;
+  onAddFriend: () => void;
   // 30-4: voice=true creates a Discord-style voice room (channel_type=
   // 'voice'). isDM is always passed false: 1:1 channels are opened from the
   // friends roster (which activates the existing DM), not created here. The
@@ -28,7 +29,7 @@ interface Props {
   onSubmit: (name: string, isDM: boolean, memberIDs: string[], voice: boolean) => void;
 }
 
-export function CreateChannelModal({ friends, loading, voiceEnabled, onClose, onSubmit }: Props) {
+export function CreateChannelModal({ friends, loading, voiceEnabled, onClose, onAddFriend, onSubmit }: Props) {
   const [name, setName] = useState("");
   const [voice, setVoice] = useState(false); // 30-4
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -122,8 +123,16 @@ export function CreateChannelModal({ friends, loading, voiceEnabled, onClose, on
                 loading friends...
               </div>
             ) : friends.length === 0 ? (
-              <div class="chalk-field-hint" data-testid="create-modal-no-friends">
-                no friends yet. add some first (not yet supported).
+              <div class="chalk-field-hint chalk-create-no-friends" data-testid="create-modal-no-friends">
+                <span>add at least one friend before creating a shared channel.</span>
+                <button
+                  type="button"
+                  class="chalk-auth-link"
+                  onClick={onAddFriend}
+                  data-testid="create-modal-add-friend"
+                >
+                  add a friend
+                </button>
               </div>
             ) : (
               <FriendPicker
